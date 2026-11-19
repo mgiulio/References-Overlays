@@ -9,6 +9,11 @@ from bpy_extras.io_utils import ImportHelper
 
 from .defs import *
 
+def get_icon_value(icon_name: str) -> int:
+    icon_items = bpy.types.UILayout.bl_rna.functions["prop"].parameters["icon"].enum_items
+    if icon_name in icon_items:
+        return icon_items[icon_name].value
+    return 0  # Returns 'NONE' (0) if not found
 
 class Load_References_OT(bpy.types.Operator, ImportHelper):
     bl_idname = "screen.load_references"
@@ -761,6 +766,69 @@ class Move_References_OT(bpy.types.Operator):
     def invoke(self, context, event):
         from . import references_overlays
 
+        def draw_status(header, context):
+            layout = header.layout
+
+            row = layout.row(align=True)
+
+            wm = context.window_manager
+            kc = wm.keyconfigs.addon
+            #if kc:
+
+            km = kc.keymaps.find("references_overlay_status_bar", space_type="VIEW_3D")
+
+            kmi = km.keymap_items["S1"]
+            row.template_event_from_keymap_item(kmi, text="Confirm")
+
+            kmi = km.keymap_items["S2"]
+            row.template_event_from_keymap_item(kmi, text="Cancel")
+
+            kmi = km.keymap_items["S3"]
+            row.template_event_from_keymap_item(kmi, text="Scale")
+
+
+            kmi = km.keymap_items["S4"]
+            row.template_event_from_keymap_item(kmi, text="(R)otate (S)cale (Z)oom (A)lpha (C)rop G:pan")
+
+            kmi = km.keymap_items["S5"]
+            row.template_event_from_keymap_item(kmi, text="R|S|Z|A|C|G:Reset")
+
+            kmi = km.keymap_items["S6"]
+            row.template_event_from_keymap_item(kmi, text="Grayscale")
+
+            kmi = km.keymap_items["S7"]
+            row.template_event_from_keymap_item(kmi, text="Lock Pos")
+
+            kmi = km.keymap_items["S8"]
+            row.template_event_from_keymap_item(kmi, text="Ortho")
+
+            kmi = km.keymap_items["S9"]
+            row.template_event_from_keymap_item(kmi, text="Flip")
+
+            kmi = km.keymap_items["S10"]
+            row.template_event_from_keymap_item(kmi, text="Flip")
+
+            kmi = km.keymap_items["S11"]
+            row.template_event_from_keymap_item(kmi, text="Hide")
+
+            kmi = km.keymap_items["S12"]
+            row.template_event_from_keymap_item(kmi, text="Isolate")
+
+            kmi = km.keymap_items["S13"]
+            row.template_event_from_keymap_item(kmi, text="Unhide")
+
+            kmi = km.keymap_items["S14"]
+            row.template_event_from_keymap_item(kmi, text="On front")
+
+            kmi = km.keymap_items["S15"]
+            row.template_event_from_keymap_item(kmi, text="On back")
+
+            kmi = km.keymap_items["S16"]
+            row.template_event_from_keymap_item(kmi, text="Snap")
+
+            kmi = km.keymap_items["S17"]
+            row.template_event_from_keymap_item(kmi, text="Remove")
+
         references_overlays._locked_move_attempt_index = -1
 
         if context.area.type == "VIEW_3D":
@@ -908,10 +976,7 @@ class Move_References_OT(bpy.types.Operator):
                     transform.y, 0, context.window.height, 0, context.region.height
                 )
 
-            context.workspace.status_text_set(
-                "LMB:Confirm | RMB:Cancel | Scroll Wheel: Scale | Drag: R=Rotate, S=Scale, Z=Zoom, A=Alpha, C=Crop, G=Pan | "
-                "B:Grayscale | L:Lock Pos | O:Ortho | Alt+R/S/Z/A/C/G:Reset | F/V:Flip | H:Hide | Shift+H:Isolate | Alt+H:Unhide | 1/2:Depth | Ctrl: Snap | X:Remove"
-            )
+            context.workspace.status_text_set(draw_status)
 
             context.window_manager.modal_handler_add(self)
             return {"RUNNING_MODAL"}
