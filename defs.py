@@ -151,3 +151,9 @@ def get_view_orientations(context):
     view_orientation = get_view_orientation_from_matrix(view_matrix).capitalize()
     view_orientation += " " + r3d.view_perspective.capitalize()
     return view_orientation
+
+def get_icon_value(icon_name):
+    icon_items = bpy.types.UILayout.bl_rna.functions["prop"].parameters["icon"].enum_items
+    if icon_name in icon_items:
+        return icon_items[icon_name].value
+    return 0  # Returns 'NONE' (0) if not found

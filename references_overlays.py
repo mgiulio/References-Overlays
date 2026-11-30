@@ -1295,7 +1295,6 @@ def add_hotkey():
 		kmi.active = True
 		addon_keymaps.append((km, kmi))
 
-
 def remove_hotkey():
 	wm = bpy.context.window_manager
 	kc = wm.keyconfigs.addon
@@ -1312,8 +1311,79 @@ def remove_hotkey():
 
 	addon_keymaps.clear()
 
-
 addon_keymaps = []
+
+def add_status_bar_hotkeys():
+	wm = bpy.context.window_manager
+	kc = wm.keyconfigs.addon
+	km = kc.keymaps.new(name="references_overlay_status_bar", space_type="VIEW_3D")
+
+	kmi = km.keymap_items.new(idname="S1", type="LEFTMOUSE", value="CLICK")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S2", type="RIGHTMOUSE", value="CLICK")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S3", type="WHEELUPMOUSE", value="PRESS")
+	#kmi = km.keymap_items.new(idname="S3", type="WHEELUPMOUSE", value="CLICK_DRAG")
+	#kmi = km.keymap_items.new(idname="S3", type="WHEELUPMOUSE", value="CLICK")
+	# kmi = km.keymap_items.new(idname="S3", type="WHEELUPMOUSE", value="ANY")
+	# kmi = km.keymap_items.new(idname="", type="WHEELUPMOUSE", value="NOTHING")
+	# kmi = km.keymap_items.new(idname="", type="WHEELDOWNMOUSE", value="ANY")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S4", type="LEFTMOUSE", value="CLICK_DRAG")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S5", type="LEFT_ALT", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S6", type="B", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S7", type="L", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S8", type="O", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S9", type="F", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S10", type="V", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S11", type="H", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S12", type="H", value="PRESS", shift=True)
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S13", type="H", value="PRESS", alt=True)
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S14", type="ONE", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S15", type="TWO", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S16", type="LEFT_CTRL", value="PRESS")
+	kmi.active = False
+
+	kmi = km.keymap_items.new(idname="S17", type="X", value="PRESS")
+	kmi.active = False
+
+def remove_status_bar_hotkeys():
+	wm = bpy.context.window_manager
+	kc = wm.keyconfigs.addon
+	km = kc.keymaps.get("references_overlay_status_bar")
+	#if keymap:
+
+	for kmi in km.keymap_items:
+		km.keymap_items.remove(kmi)
+
+	kc.keymaps.remove(km)
 
 # IMPORTANT: Registration order matters! Dependencies must be registered first.
 classes = (
@@ -1349,6 +1419,7 @@ def register():
 	)
 
 	add_hotkey()
+	add_status_bar_hotkeys()
 
 	bpy.types.VIEW3D_HT_header.append(references_overlays_header)
 
@@ -1365,6 +1436,8 @@ def unregister():
 	bpy.types.VIEW3D_HT_header.remove(references_overlays_header)
 
 	remove_hotkey()
+	remove_status_bar_hotkeys()
+
 
 	del bpy.types.Scene.references_overlays
 
