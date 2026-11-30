@@ -9,12 +9,6 @@ from bpy_extras.io_utils import ImportHelper
 
 from .defs import *
 
-def get_icon_value(icon_name: str) -> int:
-    icon_items = bpy.types.UILayout.bl_rna.functions["prop"].parameters["icon"].enum_items
-    if icon_name in icon_items:
-        return icon_items[icon_name].value
-    return 0  # Returns 'NONE' (0) if not found
-
 class Load_References_OT(bpy.types.Operator, ImportHelper):
     bl_idname = "screen.load_references"
     bl_label = "Load References"
@@ -785,7 +779,6 @@ class Move_References_OT(bpy.types.Operator):
 
             kmi = km.keymap_items["S3"]
             row.template_event_from_keymap_item(kmi, text="Scale")
-
 
             kmi = km.keymap_items["S4"]
             row.template_event_from_keymap_item(kmi, text="(R)otate (S)cale (Z)oom (A)lpha (C)rop G:pan")
