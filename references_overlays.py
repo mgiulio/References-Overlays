@@ -463,37 +463,18 @@ class Overlay_Reference_Shape(bpy.types.Gizmo):
 			region_size = transform.size
 
 		if image.source in {"SEQUENCE", "MOVIE"}:
-			#if image.pixels:
-			#	image.update()
-
 			fps = context.scene.render.fps / item.fps
-
 			if item.use_cyclic:
-				frame=int(
+				frame = int(
 					(context.scene.frame_current + item.frame_offset)
 					* (item.speed / fps)
 					% image.frame_duration
 				)
-				# image.gl_load(
-				# 	frame=int(
-				# 		(context.scene.frame_current + item.frame_offset)
-				# 		* (item.speed / fps)
-				# 		% image.frame_duration
-				# 	)
-				# )
 			else:
-				frame=int(
+				frame = int(
 					(context.scene.frame_current + item.frame_offset)
 					* (item.speed / fps)
 				)
-				# image.gl_load(
-				# 	frame=int(
-				# 		(context.scene.frame_current + item.frame_offset)
-				# 		* (item.speed / fps)
-				# 	)
-				# 	if context.scene.frame_current > 0
-				# 	else item.frame_offset + 1
-				# )
 			texture = movie_frame_texture(image, frame)
 		else:
 			texture = gpu.texture.from_image(image)
