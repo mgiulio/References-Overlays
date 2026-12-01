@@ -387,6 +387,24 @@ def draw_outline(context, min_x, min_y, max_x, max_y, rotation_angle, color, thi
 	batch.draw(shader)
 	gpu.state.blend_set("NONE")
 
+_movie_textures = {}  # image name -> (frame, GPUTexture)
+
+def movie_frame_texture(image, frame):
+    cached = _movie_textures.get(image.name)
+    if cached and cached[0] == frame:
+        return cached[1]
+    import numpy as np
+    image.gl_load(frame=frame)
+    width, height = image.size
+    pixels = np.empty(width * height * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    texture = gpu.types.GPUTexture(
+        (width, height),
+        format="SRGB8_A8",
+        data=gpu.types.Buffer("FLOAT", pixels.size, pixels),
+    )
+    _movie_textures[image.name] = (frame, texture)
+    return texture
 
 class Overlay_Reference_Shape(bpy.types.Gizmo):
 	bl_idname = "VIEW3D_GT_Overlay_Reference_Shape"
@@ -445,30 +463,21 @@ class Overlay_Reference_Shape(bpy.types.Gizmo):
 			region_size = transform.size
 
 		if image.source in {"SEQUENCE", "MOVIE"}:
-			if image.pixels:
-				image.update()
-
 			fps = context.scene.render.fps / item.fps
-
 			if item.use_cyclic:
-				image.gl_load(
-					frame=int(
-						(context.scene.frame_current + item.frame_offset)
-						* (item.speed / fps)
-						% image.frame_duration
-					)
+				frame = int(
+					(context.scene.frame_current + item.frame_offset)
+					* (item.speed / fps)
+					% image.frame_duration
 				)
 			else:
-				image.gl_load(
-					frame=int(
-						(context.scene.frame_current + item.frame_offset)
-						* (item.speed / fps)
-					)
-					if context.scene.frame_current > 0
-					else item.frame_offset + 1
+				frame = int(
+					(context.scene.frame_current + item.frame_offset)
+					* (item.speed / fps)
 				)
-
-		texture = gpu.texture.from_image(image)
+			texture = movie_frame_texture(image, frame)
+		else:
+			texture = gpu.texture.from_image(image)
 
 		zoom = transform.zoom * -1 / 2
 
