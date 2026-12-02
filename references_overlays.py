@@ -1274,46 +1274,35 @@ def add_hotkey():
 			"screen.toggle_references_overlays", "R", "PRESS", alt=True, shift=True
 		)
 		kmi.active = True
-		addon_keymaps.append((km, kmi))
+		addon_kmis.append(kmi)
 
-		km = kc.keymaps.new(name="3D View", space_type="VIEW_3D")
 		kmi = km.keymap_items.new(
 			"screen.toggle_lock_references_overlays", "T", "PRESS", ctrl=True
 		)
 		kmi.active = True
-		addon_keymaps.append((km, kmi))
+		addon_kmis.append(kmi)
 
-		km = kc.keymaps.new(name="3D View", space_type="VIEW_3D")
 		kmi = km.keymap_items.new("screen.paste_reference", "V", "PRESS", shift=True)
 		kmi.active = True
-		addon_keymaps.append((km, kmi))
+		addon_kmis.append(kmi)
 
-		km = kc.keymaps.new(name="3D View", space_type="VIEW_3D")
 		kmi = km.keymap_items.new(
 			"screen.global_move_reference", "W", "PRESS", ctrl=True
 		)
 		kmi.active = True
-		addon_keymaps.append((km, kmi))
-
+		addon_kmis.append(kmi)
 
 def remove_hotkey():
 	wm = bpy.context.window_manager
 	kc = wm.keyconfigs.addon
+	km = kc.keymaps.find("3D View", space_type="VIEW_3D")
+	kmis = km.keymap_items
+	for kmi in addon_kmis:
+		kmis.remove(kmi)
 
-	keymaps_to_remove = ["3D View"]
+	addon_kmis.clear()
 
-	for keymap_name in keymaps_to_remove:
-		keymap = kc.keymaps.get(keymap_name)
-		if keymap:
-			keymap_items = [kmi for kmi in keymap.keymap_items if kmi in addon_keymaps]
-			for kmi in keymap_items:
-				keymap.keymap_items.remove(kmi)
-			kc.keymaps.remove(keymap)
-
-	addon_keymaps.clear()
-
-
-addon_keymaps = []
+addon_kmis = []
 
 # IMPORTANT: Registration order matters! Dependencies must be registered first.
 classes = (
