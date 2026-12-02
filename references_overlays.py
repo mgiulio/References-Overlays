@@ -1279,15 +1279,12 @@ def add_hotkey():
 
 	if kc:
 		km = kc.keymaps.new(name="3D View", space_type="VIEW_3D")
-		kmi = km.keymap_items.new(
-			"screen.toggle_references_overlays", "R", "PRESS", alt=True, shift=True
-		)
+
+		kmi = km.keymap_items.new("screen.toggle_references_overlays", "R", "PRESS", alt=True, shift=True)
 		kmi.active = True
 		addon_kmis.append(kmi)
 
-		kmi = km.keymap_items.new(
-			"screen.toggle_lock_references_overlays", "T", "PRESS", ctrl=True
-		)
+		kmi = km.keymap_items.new("screen.toggle_lock_references_overlays", "T", "PRESS", ctrl=True)
 		kmi.active = True
 		addon_kmis.append(kmi)
 
@@ -1295,9 +1292,7 @@ def add_hotkey():
 		kmi.active = True
 		addon_kmis.append(kmi)
 
-		kmi = km.keymap_items.new(
-			"screen.global_move_reference", "W", "PRESS", ctrl=True
-		)
+		kmi = km.keymap_items.new("screen.global_move_reference", "W", "PRESS", ctrl=True)
 		kmi.active = True
 		addon_kmis.append(kmi)
 
