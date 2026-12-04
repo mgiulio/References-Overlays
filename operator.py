@@ -9,6 +9,52 @@ from bpy_extras.io_utils import ImportHelper
 
 from .defs import *
 
+def add_images(context, images):
+    from . import references_overlays
+
+    references_overlays_props = get_reference_prop(context)
+
+    for (key, path) in images:
+        if bpy.data.images.get(key):
+            image = bpy.data.images[key]
+        else:
+            image = bpy.data.images.load(path)
+
+        image.use_fake_user = True
+        item = references_overlays_props.reference.add()
+        item.name = image.name
+
+        new_index = len(references_overlays_props.reference) - 1
+        init_x = image.size[0] / 4
+        init_y = image.size[1] / 4
+        references_overlays.initialize_transform_for_all_viewports(
+            context, new_index, init_x, init_y
+        )
+
+        # FIX: Ensure the new image is visible in the current viewport
+        current_transform =        references_overlays.get_image_transform_state(context, new_index)
+        if current_transform:
+            current_transform.hide = False
+
+        item.fps = context.scene.render.fps
+        if image.source in {"SEQUENCE", "MOVIE"}:
+            item.use_cyclic = True
+
+    references_overlays_props.reference_index = (
+        len(references_overlays_props.reference) - 1
+    )
+
+    vp_key = references_overlays.get_vp_key(context)
+    if vp_key:
+        references_overlays._viewport_toggle_states[vp_key] = True
+        vp_state = references_overlays.get_current_viewport_state(context)
+        if vp_state:
+            vp_state.is_enabled = True
+
+    context.area.tag_redraw()
+
+    #self.report({"INFO"}, f"Loaded {file_elem.name} Image.")
+
 class Load_References_OT(bpy.types.Operator, ImportHelper):
     bl_idname = "screen.load_references"
     bl_label = "Load References"
@@ -25,12 +71,8 @@ class Load_References_OT(bpy.types.Operator, ImportHelper):
     files: bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement)
 
     def execute(self, context):
-        from . import references_overlays
-
-        references_overlays_props = get_reference_prop(context)
-
         directory = self.directory
-
+        images = []
         for file_elem in self.files:
             image_path = os.path.join(directory, file_elem.name)
             blend_dir = os.path.dirname(bpy.data.filepath)
@@ -42,50 +84,11 @@ class Load_References_OT(bpy.types.Operator, ImportHelper):
                     if os.path.exists(test_path):
                         image_path = os.path.join("//" + relative_dir, file_elem.name)
                         break
+            images.append((file_elem.name, image_path))
 
-            if bpy.data.images.get(file_elem.name):
-                image = bpy.data.images[file_elem.name]
-            else:
-                image = bpy.data.images.load(image_path)
-
-            image.use_fake_user = True
-            item = references_overlays_props.reference.add()
-            item.name = image.name
-
-            new_index = len(references_overlays_props.reference) - 1
-            init_x = image.size[0] / 4
-            init_y = image.size[1] / 4
-
-            references_overlays.initialize_transform_for_all_viewports(
-                context, new_index, init_x, init_y
-            )
-
-            # FIX: Ensure the new image is visible in the current viewport
-            current_transform = references_overlays.get_image_transform_state(context, new_index)
-            if current_transform:
-                current_transform.hide = False
-
-            item.fps = context.scene.render.fps
-            if image.source in {"SEQUENCE", "MOVIE"}:
-                item.use_cyclic = True
-
-        references_overlays_props.reference_index = (
-            len(references_overlays_props.reference) - 1
-        )
-
-        vp_key = references_overlays.get_vp_key(context)
-        if vp_key:
-            references_overlays._viewport_toggle_states[vp_key] = True
-            vp_state = references_overlays.get_current_viewport_state(context)
-            if vp_state:
-                vp_state.is_enabled = True
-
-        context.area.tag_redraw()
-
-        self.report({"INFO"}, f"Loaded {file_elem.name} Image.")
+        add_images(context, images)
 
         return {"FINISHED"}
-
 
 class Add_References_OT(bpy.types.Operator):
     bl_idname = "screen.add_references_slot"
@@ -1345,51 +1348,8 @@ if is_blender_version_compatible((4, 1, 0)):
         def execute(self, context):
             #self.report({'INFO'}, f"Dropped file: {self.filepath}")
 
-            from . import references_overlays
-            references_overlays_props = get_reference_prop(context)
-
-            filename = bpy.path.basename(self.filepath)
-
-            if bpy.data.images.get(filename):
-                image = bpy.data.images[filename]
-            else:
-                image = bpy.data.images.load(self.filepath)
-
-            image.use_fake_user = True
-            item = references_overlays_props.reference.add()
-            item.name = image.name
-
-            new_index = len(references_overlays_props.reference) - 1
-            init_x = image.size[0] / 4
-            init_y = image.size[1] / 4
-
-            references_overlays.initialize_transform_for_all_viewports(
-                context, new_index, init_x, init_y
-            )
-
-            # FIX: Ensure the new image is visible in the current viewport
-            current_transform = references_overlays.get_image_transform_state(context, new_index)
-            if current_transform:
-                current_transform.hide = False
-
-            item.fps = context.scene.render.fps
-            if image.source in {"SEQUENCE", "MOVIE"}:
-                item.use_cyclic = True
-
-            references_overlays_props.reference_index = (
-                len(references_overlays_props.reference) - 1
-            )
-
-            vp_key = references_overlays.get_vp_key(context)
-            if vp_key:
-                references_overlays._viewport_toggle_states[vp_key] = True
-                vp_state = references_overlays.get_current_viewport_state(context)
-                if vp_state:
-                    vp_state.is_enabled = True
-
-            context.area.tag_redraw()
-
-            #self.report({"INFO"}, f"Loaded {file_elem.name} Image.")
+            key = bpy.path.basename(self.filepath)
+            add_images(context, [(key, self.filepath)]);
 
             return {'FINISHED'}
 
