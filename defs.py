@@ -2,6 +2,30 @@ import math
 
 import bpy
 
+import bpy
+
+
+def is_blender_version_compatible(min_version, max_version= None):
+    """Checks if the current Blender version falls within the supported range.
+
+    Args:
+        min_version: The minimum supported version, e.g., (4, 2, 0).
+        max_version: The first unsupported version (exclusive), e.g., (5, 0, 0).
+          Defaults to None for no upper limit.
+
+    Returns:
+        True if compatible, False otherwise.
+    """
+
+    current = bpy.app.version
+
+    if current < min_version:
+        return False
+
+    if max_version is not None and current >= max_version:
+        return False
+
+    return True
 
 def get_reference_prop(context):
     if context.screen.references_overlays_independent:

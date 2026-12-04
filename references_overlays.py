@@ -1381,7 +1381,7 @@ def remove_status_bar_hotkeys():
 	kc.keymaps.remove(km)
 
 # IMPORTANT: Registration order matters! Dependencies must be registered first.
-classes = (
+classes = [
 	ImageTransformState,
 	ViewportState,
 	References,
@@ -1393,8 +1393,22 @@ classes = (
 	OVERLAY_MT_Append_References,
 	OVERLAY_MT_Override_References,
 	References_Overlays_OT_AddHotkey,
-)
+]
 
+if is_blender_version_compatible((4, 1, 0)):
+
+	class VIEW3D_FH_images(bpy.types.FileHandler):
+		bl_idname = "VIEW3D_FH_images"
+		bl_label = "References Overlays drag and drop handler"
+		bl_import_operator = "screen.drop_image"
+		bl_file_extensions = ".jpg;.jpeg;.png;.webp;.avif;.tiff;.bmp;.tga;"
+
+		@classmethod
+		def poll_drop(cls, context):
+			# Allow dropping only in the 3D Viewport
+			return context.area and context.area.type == 'VIEW_3D'
+
+	classes.append(VIEW3D_FH_images)
 
 def register():
 	for cls in classes:
