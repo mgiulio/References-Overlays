@@ -1336,7 +1336,7 @@ if is_blender_version_compatible((4, 1, 0)):
 		bl_idname = "VIEW3D_FH_images"
 		bl_label = "References Overlays drag and drop handler"
 		bl_import_operator = "screen.drop_image"
-		bl_file_extensions = ".jpg;.png"
+		bl_file_extensions = ".jpg;.jpeg;.png;.webp;.avif;.tiff;.bmp;.tga;"
 
 		@classmethod
 		def poll_drop(cls, context):
