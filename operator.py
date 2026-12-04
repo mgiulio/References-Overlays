@@ -1342,14 +1342,23 @@ if is_blender_version_compatible((4, 1, 0)):
         bl_description = "Create the image as a reference overlay"
         bl_options = {'REGISTER'}
 
-        # Required property to receive the dropped file path
-        filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'SKIP_SAVE'})
+        directory: bpy.props.StringProperty(subtype='DIR_PATH', options={'SKIP_SAVE', 'HIDDEN'})
+        files: bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'SKIP_SAVE', 'HIDDEN'})
 
         def execute(self, context):
             #self.report({'INFO'}, f"Dropped file: {self.filepath}")
 
-            key = bpy.path.basename(self.filepath)
-            add_images(context, [(key, self.filepath)]);
+            if not self.directory:
+                return {'CANCELLED'}
+
+            images = []
+
+            for file in self.files:
+                key = file.name
+                path = os.path.join(self.directory, file.name)
+                images.append((key, path));
+
+            add_images(context, images);
 
             return {'FINISHED'}
 
