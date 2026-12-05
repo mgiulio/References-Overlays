@@ -14,7 +14,7 @@ def add_images(context, images):
 
     references_overlays_props = get_reference_prop(context)
 
-    for (key, path) in images:
+    for (key, path, x, y) in images:
         if bpy.data.images.get(key):
             image = bpy.data.images[key]
         else:
@@ -25,10 +25,9 @@ def add_images(context, images):
         item.name = image.name
 
         new_index = len(references_overlays_props.reference) - 1
-        init_x = image.size[0] / 4
-        init_y = image.size[1] / 4
+
         references_overlays.initialize_transform_for_all_viewports(
-            context, new_index, init_x, init_y
+            context, new_index, x if x != -1 else image.size[0] / 4, y if y != -1 else image.size[1] / 4
         )
 
         # FIX: Ensure the new image is visible in the current viewport
@@ -84,7 +83,7 @@ class Load_References_OT(bpy.types.Operator, ImportHelper):
                     if os.path.exists(test_path):
                         image_path = os.path.join("//" + relative_dir, file_elem.name)
                         break
-            images.append((file_elem.name, image_path))
+            images.append((file_elem.name, image_path, -1, -1))
 
         add_images(context, images)
 
@@ -1412,6 +1411,17 @@ if is_blender_version_compatible((4, 1, 0)):
 
         directory: bpy.props.StringProperty(subtype='DIR_PATH', options={'SKIP_SAVE', 'HIDDEN'})
         files: bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'SKIP_SAVE', 'HIDDEN'})
+        x: bpy.props.FloatProperty(options={"HIDDEN"})
+        y: bpy.props.FloatProperty(options={"HIDDEN"})
+
+        def invoke(self, context, event):
+            self.x = map_range(
+                event.mouse_region_x, 0, context.region.width, 0, context.window.width
+            )
+            self.y = map_range(
+                event.mouse_region_y, 0, context.region.height, 0, context.window.height
+            )
+            return self.execute(context)
 
         def execute(self, context):
             #self.report({'INFO'}, f"Dropped file: {self.filepath}")
@@ -1424,7 +1434,7 @@ if is_blender_version_compatible((4, 1, 0)):
             for file in self.files:
                 key = file.name
                 path = os.path.join(self.directory, file.name)
-                images.append((key, path));
+                images.append((key, path, self.x, self.y));
 
             add_images(context, images);
 
