@@ -1348,6 +1348,10 @@ if is_blender_version_compatible((4, 1, 0)):
         directory: bpy.props.StringProperty(subtype='DIR_PATH', options={'SKIP_SAVE', 'HIDDEN'})
         files: bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'SKIP_SAVE', 'HIDDEN'})
 
+        @classmethod
+        def poll(cls, context):
+            return (context.area and context.area.type == "VIEW_3D")
+
         def invoke(self, context, event):
             self.x = map_range(
                 event.mouse_region_x, 0, context.region.width, 0, context.window.width
