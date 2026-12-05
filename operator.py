@@ -1347,8 +1347,6 @@ if is_blender_version_compatible((4, 1, 0)):
 
         directory: bpy.props.StringProperty(subtype='DIR_PATH', options={'SKIP_SAVE', 'HIDDEN'})
         files: bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'SKIP_SAVE', 'HIDDEN'})
-        x: bpy.props.FloatProperty(options={"HIDDEN"})
-        y: bpy.props.FloatProperty(options={"HIDDEN"})
 
         def invoke(self, context, event):
             self.x = map_range(
