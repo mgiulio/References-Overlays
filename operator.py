@@ -14,11 +14,11 @@ def add_images(context, images):
 
     references_overlays_props = get_reference_prop(context)
 
-    for (key, path, x, y) in images:
-        if bpy.data.images.get(key):
-            image = bpy.data.images[key]
+    for i in images:
+        if bpy.data.images.get(i['key']):
+            image = bpy.data.images[i['key']]
         else:
-            image = bpy.data.images.load(path)
+            image = bpy.data.images.load(i['path'])
 
         image.use_fake_user = True
         item = references_overlays_props.reference.add()
@@ -26,12 +26,16 @@ def add_images(context, images):
 
         new_index = len(references_overlays_props.reference) - 1
 
-        references_overlays.initialize_transform_for_all_viewports(
-            context, new_index, x if x != -1 else image.size[0] / 4, y if y != -1 else image.size[1] / 4
-        )
+        if 'origin' in i:
+            x = i['origin'][0]
+            y = i['origin'][1]
+        else:
+            x = image.size[0] / 4
+            y = image.size[1] / 4
+        references_overlays.initialize_transform_for_all_viewports(context, new_index, x, y)
 
         # FIX: Ensure the new image is visible in the current viewport
-        current_transform =        references_overlays.get_image_transform_state(context, new_index)
+        current_transform = references_overlays.get_image_transform_state(context, new_index)
         if current_transform:
             current_transform.hide = False
 
@@ -83,7 +87,7 @@ class Load_References_OT(bpy.types.Operator, ImportHelper):
                     if os.path.exists(test_path):
                         image_path = os.path.join("//" + relative_dir, file_elem.name)
                         break
-            images.append((file_elem.name, image_path, -1, -1))
+            images.append({'key': file_elem.name, 'path': image_path})
 
         add_images(context, images)
 
@@ -1364,9 +1368,11 @@ if is_blender_version_compatible((4, 1, 0)):
             images = []
 
             for file in self.files:
-                key = file.name
-                path = os.path.join(self.directory, file.name)
-                images.append((key, path, self.x, self.y));
+                images.append({
+                    'key': file.name,
+                    'path': os.path.join(self.directory, file.name),
+                    'origin': (self.x, self.y)
+                })
 
             add_images(context, images);
 
