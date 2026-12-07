@@ -1343,7 +1343,6 @@ if is_blender_version_compatible((4, 1, 0)):
         bl_idname = "screen.drop_image"
         bl_label = "Create a reference overlay"
         bl_description = "Create the image as a reference overlay"
-        bl_options = {'REGISTER'}
 
         directory: bpy.props.StringProperty(subtype='DIR_PATH', options={'SKIP_SAVE', 'HIDDEN'})
         files: bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'SKIP_SAVE', 'HIDDEN'})
