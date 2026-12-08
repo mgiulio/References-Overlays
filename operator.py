@@ -44,10 +44,7 @@ class Load_References_OT(bpy.types.Operator, ImportHelper):
                         image_path = os.path.join("//" + relative_dir, file_elem.name)
                         break
 
-            if bpy.data.images.get(file_elem.name):
-                image = bpy.data.images[file_elem.name]
-            else:
-                image = bpy.data.images.load(image_path)
+            image = bpy.data.images.load(image_path, check_existing=True)
 
             image.use_fake_user = True
             item = references_overlays_props.reference.add()
