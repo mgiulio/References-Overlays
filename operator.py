@@ -15,10 +15,7 @@ def add_images(context, images):
     references_overlays_props = get_reference_prop(context)
 
     for i in images:
-        if bpy.data.images.get(i['key']):
-            image = bpy.data.images[i['key']]
-        else:
-            image = bpy.data.images.load(i['path'])
+        image = bpy.data.images.load(i['path'], check_existing=True)
 
         image.use_fake_user = True
         item = references_overlays_props.reference.add()
