@@ -260,8 +260,6 @@ class Remove_References_OT(bpy.types.Operator):
         references_overlays_props = get_reference_prop(context)
         idx = self.index
 
-        item = references_overlays_props.reference[idx]
-        bpy.data.images.remove(bpy.data.images[item.name]) #item.name = img.name
         references_overlays_props.reference.remove(idx)
 
         # Remove the corresponding transform from ALL viewports
